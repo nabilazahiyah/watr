@@ -38,8 +38,7 @@
             <button id="lang-btn" type="button" aria-haspopup="true" aria-expanded="false"
                     class="flex items-center gap-2 text-sm font-semibold {{ $teks }}">
                 @if ($locale === 'en')
-                    <span class="flex size-8 items-center justify-center rounded-full bg-blue-700 text-[10px] font-bold text-white">EN</span>
-                @else
+                <img src="{{ asset('images/flags/en.svg') }}" alt="" class="size-8 rounded-full object-cover">                @else
                     <span class="flex size-8 flex-col overflow-hidden rounded-full">
                         <span class="h-1/2 w-full bg-[#F04E67]"></span>
                         <span class="h-1/2 w-full bg-[#F8F8F8]"></span>
@@ -64,8 +63,7 @@
                 </li>
                 <li>
                     <a href="{{ route('locale', 'en') }}" class="flex items-center gap-3 px-4 py-2 hover:bg-slate-100 {{ $locale === 'en' ? 'font-semibold' : '' }}">
-                        <span class="flex size-6 items-center justify-center rounded-full bg-blue-700 text-[9px] font-bold text-white">EN</span>
-                        English
+                        <img src="{{ asset('images/flags/en.svg') }}" alt="" class="size-6 rounded-full object-cover">                        English
                     </a>
                 </li>
             </ul>

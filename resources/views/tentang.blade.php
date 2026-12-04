@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tentang - Watr.id')
+@section('title', __('Tentang').' - Watr.id')
 @section('navbar_solid', '1')
 
 @section('content')
@@ -10,10 +10,10 @@
 
         {{-- Teks --}}
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">{{ __ ('Tentang WATR') }}</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">{{ __('Tentang WATR') }}</p>
 
             <h1 class="mt-4 text-3xl font-semibold leading-tight text-slate-800 md:text-4xl">
-                {{ __('Informasi depot air minum di Bogor Tengah.') }}    
+                {{ __('Informasi depot air minum di Bogor Tengah.') }}
             </h1>
 
             <p class="mt-6 max-w-md text-sm leading-relaxed text-slate-600">
@@ -24,20 +24,20 @@
             </p>
 
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('jelajahi') }}"
+                <a href="{{ route('peta') }}"
                    class="rounded-full bg-brand-blue px-6 py-2.5 text-xs font-medium text-white transition hover:brightness-95">
                     {{ __('Jelajahi peta') }}
                 </a>
                 <a href="{{ route('jelajahi') }}"
                    class="rounded-full border border-slate-200 bg-white px-6 py-2.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50">
-                    {{ __ ('Lihat semua depot') }}
+                    {{ __('Lihat semua depot') }}
                 </a>
             </div>
         </div>
 
         {{-- Kolase foto --}}
         <div class="flex justify-center lg:justify-end">
-            <img src="{{ asset('images/about-collage.png') }}" alt="Depot air minum isi ulang"
+            <img src="{{ asset('images/about-collage.png') }}" alt="{{ __('Depot air minum isi ulang') }}"
                  class="w-full max-w-md">
         </div>
     </div>
@@ -87,8 +87,8 @@
                     <span class="flex size-8 items-center justify-center rounded-lg bg-sky-100 text-sky-600">
                         <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">{!! $ikon !!}</svg>
                     </span>
-                    <h3 class="mt-4 text-sm font-semibold text-slate-800">{{ $judul }}</h3>
-                    <p class="mt-2 text-xs leading-relaxed text-slate-500">{{ $desk }}</p>
+                    <h3 class="mt-4 text-sm font-semibold text-slate-800">{{ __($judul) }}</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-500">{{ __($desk) }}</p>
                 </article>
             @endforeach
         </div>
@@ -119,8 +119,8 @@
                 ['Gunakan informasi secara bijak', 'Pilih depot sesuai kebutuhanmu dan sampaikan koreksi apabila menemukan informasi yang tidak sesuai.'],
             ] as [$judul, $desk])
                 <div class="rounded-lg bg-sky-50 px-5 py-4">
-                    <h3 class="text-xs font-semibold text-slate-800">{{ $judul }}</h3>
-                    <p class="mt-1.5 text-[11px] leading-relaxed text-slate-500">{{ $desk }}</p>
+                    <h3 class="text-xs font-semibold text-slate-800">{{ __($judul) }}</h3>
+                    <p class="mt-1.5 text-[11px] leading-relaxed text-slate-500">{{ __($desk) }}</p>
                 </div>
             @endforeach
         </div>

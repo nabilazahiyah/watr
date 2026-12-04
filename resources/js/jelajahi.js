@@ -1,15 +1,14 @@
-const t = (s) => window.I18N?.[s] ?? s;
-
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getFavoriteIds, syncFavoriteButtons, toggleFavorite } from './favorites';
 
+const t = (s) => window.I18N?.[s] ?? s;
 const depots = window.DEPOTS ?? [];
 const $ = (id) => document.getElementById(id);
 const PUSAT = [-6.5985, 106.7975];
 
 // ---------- Helper ----------
-const rupiah = (n) => 'Rp' + n.toLocaleString('id-ID');
+const rupiah = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
 const hargaText = (d) => d.harga_min
     ? `${rupiah(d.harga_min)} – ${rupiah(d.harga_max)} ${t('per galon')}`
     : t('Harga belum tersedia');
@@ -18,6 +17,7 @@ const jadwalText = (d) => t(d.buka_setiap_hari ? 'Buka setiap hari' : 'Tidak buk
 const hariLiburText = (d) => d.hari_libur?.length
     ? `${t('Hari libur')}: ${d.hari_libur.map((h) => t(h)).join(', ')}`
     : t('Jadwal hari libur belum tersedia');
+
 // ---------- Peta ----------
 const map = L.map('map', { zoomControl: false }).setView(PUSAT, 14);
 const MAP_KECAMATAN_PANE = 'kecamatanBoundaryPane';
@@ -65,7 +65,7 @@ map.on('locationfound', (e) => {
         radius: 8, color: '#fff', weight: 3, fillColor: '#0ACBFE', fillOpacity: 1,
     }).addTo(map);
 });
-map.on('locationerror', () => alert('Lokasi tidak dapat ditemukan. Periksa izin lokasi di browser, lalu coba lagi.'));
+map.on('locationerror', () => alert(t('Lokasi tidak dapat ditemukan. Periksa izin lokasi di browser, lalu coba lagi.')));
 
 // ---------- Pin & layer ----------
 const pinIcon = L.divIcon({
@@ -99,14 +99,14 @@ function faskesPopup(properties = {}) {
 
     const title = document.createElement('p');
     title.className = 'font-semibold text-brand-green-3';
-    title.textContent = properties.nama_faskes || 'Fasilitas kesehatan';
+    title.textContent = properties.nama_faskes || t('Fasilitas kesehatan');
     popup.appendChild(title);
 
     const category = String(properties.jenis_faskes ?? '').trim();
     if (category) {
         const label = document.createElement('span');
         label.className = 'inline-block rounded-full bg-sky-100 px-2.5 py-1 text-xs font-medium text-sky-800';
-        label.textContent = category;
+        label.textContent = t(category);
         popup.appendChild(label);
     }
 
@@ -118,8 +118,8 @@ function faskesPopup(properties = {}) {
         .join(', ');
 
     [
-        ['Alamat', conciseAddress],
-        ['Kelurahan', kelurahan],
+        [t('Alamat'), conciseAddress],
+        [t('Kelurahan'), kelurahan],
     ].forEach(([label, value]) => {
         if (value === null || value === undefined || String(value).trim() === '') return;
 
@@ -169,7 +169,7 @@ function riverPopup(properties = {}) {
     const nama = String(properties.nama_sungai ?? '').trim();
     const title = document.createElement('p');
     title.className = 'font-semibold text-brand-green-3';
-    title.textContent = nama || 'Jaringan sungai';
+    title.textContent = nama || t('Jaringan sungai');
     popup.appendChild(title);
 
     return popup;
@@ -187,37 +187,39 @@ const sungaiLayer = L.geoJSON(null, {
     },
 });
 
+// Kecamatan: polygon semi-transparan supaya wilayah kajian terlihat jelas
 const kecamatanNormalStyle = {
     color: '#dc2626',
     weight: 3,
     opacity: 1,
     fill: true,
-    fillColor: '#dc2626',
-    fillOpacity: 0.001,
+    fillColor: '#ef4444',
+    fillOpacity: 0.12,
 };
 const kecamatanSelectedStyle = {
-    color: '#2563eb',
+    color: '#b91c1c',
     weight: 4,
     opacity: 1,
     fill: true,
-    fillColor: '#3b82f6',
-    fillOpacity: 0.2,
+    fillColor: '#ef4444',
+    fillOpacity: 0.25,
 };
+
+// Kelurahan: garis saja, warna kontras terhadap kecamatan (merah) dan sungai (biru)
 const kelurahanNormalStyle = {
-    color: '#64748b',
-    weight: 1,
-    opacity: 0.85,
-    fill: true,
-    fillColor: '#94a3b8',
-    fillOpacity: 0.035,
+    color: '#6d28d9',
+    weight: 2,
+    opacity: 0.9,
+    fill: true,        // tetap true agar area kelurahan bisa diklik
+    fillOpacity: 0,    // tapi tidak tampak berisi
 };
 const kelurahanSelectedStyle = {
-    color: '#2563eb',
-    weight: 3,
+    color: '#f59e0b',
+    weight: 4,
     opacity: 1,
     fill: true,
-    fillColor: '#3b82f6',
-    fillOpacity: 0.22,
+    fillColor: '#f59e0b',
+    fillOpacity: 0.25,
 };
 
 let selectedKelurahan = '';
@@ -280,7 +282,7 @@ const layerLoadError = $('layer-load-error');
 const mapElement = $('map');
 const geoJSONLoadErrors = [];
 
-async function loadGeoJSONLayer(layer, url, label, onLoaded = null) {
+async function loadGeoJSONLayer(targetLayer, url, label, onLoaded = null) {
     try {
         const response = await fetch(url, {
             headers: { Accept: 'application/geo+json, application/json' },
@@ -295,11 +297,11 @@ async function loadGeoJSONLayer(layer, url, label, onLoaded = null) {
             throw new Error('Respons bukan GeoJSON Feature atau FeatureCollection.');
         }
 
-        layer.addData(geoJSON);
+        targetLayer.addData(geoJSON);
         onLoaded?.(geoJSON);
     } catch (error) {
         console.error(`Gagal memuat ${label}.`, error);
-        geoJSONLoadErrors.push(`Informasi ${label} belum dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.`);
+        geoJSONLoadErrors.push(`${t('Informasi')} ${t(label)} ${t('belum dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.')}`);
         layerLoadError.textContent = geoJSONLoadErrors.join(' ');
         layerLoadError.classList.remove('hidden');
         bukaPanel('layer');
@@ -312,7 +314,7 @@ function populateKelurahanOptions(geoJSON) {
         .map((feature) => feature.properties?.nama_kelurahan)
         .filter((nama) => typeof nama === 'string' && nama.trim() !== ''))];
 
-    select.replaceChildren(new Option('Semua kelurahan', ''));
+    select.replaceChildren(new Option(t('Semua kelurahan'), ''));
     names.forEach((nama) => select.add(new Option(nama, nama)));
     selectKelurahan(selectedKelurahan);
 }
@@ -374,7 +376,7 @@ document.querySelectorAll('.base-opt').forEach((btn) => {
     });
 });
 
-// Buka / tutup panel Layer peta dan Legenda
+// Legenda
 const layerPanel = $('layer-panel');
 const legendPanel = $('legend-panel');
 
@@ -383,18 +385,18 @@ $('legend-close').addEventListener('click', () => legendPanel.classList.add('hid
 
 // ---------- Kartu popup ----------
 const popupHtml = (d) => {
-    const info = [jadwalText(d), d.antar && 'Layanan antar tersedia'].filter(Boolean).join(' / ');
+    const info = [jadwalText(d), d.antar && t('Layanan antar tersedia')].filter(Boolean).join(' / ');
 
     return `
       <div class="p-2">
         <div class="relative">
           <img src="${d.foto}" alt="${d.nama}" class="aspect-4/3 w-full rounded-xl object-cover">
-          <button type="button" data-favorite-id="${d.id}" class="popup-fav absolute left-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow" aria-label="Tambahkan ke favorit">
+          <button type="button" data-favorite-id="${d.id}" class="popup-fav absolute left-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow" aria-label="${t('Tambahkan ke favorit')}">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linejoin="round" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.3 1.1 4 2.2h4C14.7 6.1 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16 12 21 12 21z"/>
             </svg>
           </button>
-          <button type="button" class="popup-close absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow transition hover:bg-white" aria-label="Tutup">
+          <button type="button" class="popup-close absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow transition hover:bg-white" aria-label="${t('Tutup')}">
             <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
             </svg>
@@ -410,9 +412,9 @@ const popupHtml = (d) => {
             ${hargaText(d)}
           </p>
           <button type="button" data-id="${d.id}"
-        class="popup-detail mt-4 block w-full rounded-full bg-brand-blue py-2.5 text-center text-sm font-medium text-white transition hover:brightness-95">
-  Lihat detail depot
-</button>
+                  class="popup-detail mt-4 block w-full rounded-full bg-brand-blue py-2.5 text-center text-sm font-medium text-white transition hover:brightness-95">
+            ${t('Lihat detail depot')}
+          </button>
         </div>
       </div>`;
 };
@@ -422,14 +424,14 @@ const filterCard = $('filter-card');
 const detailCard = $('detail-card');
 
 const detailHtml = (d) => `
-    <div class="flex items-center justify-between">
+  <div class="flex items-center justify-between">
     <button type="button" class="detail-back flex items-center gap-1 text-xs text-brand-blue">
       <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/>
       </svg>
-      Kembali ke hasil
+      ${t('Kembali ke hasil')}
     </button>
-    <button type="button" data-favorite-id="${d.id}" aria-label="Tambahkan ke favorit"
+    <button type="button" data-favorite-id="${d.id}" aria-label="${t('Tambahkan ke favorit')}"
             class="detail-fav fav-btn flex size-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:scale-105">
       <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path stroke-linejoin="round" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.3 1.1 4 2.2h4C14.7 6.1 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/>
@@ -445,30 +447,29 @@ const detailHtml = (d) => `
 
   <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
     ${d.buka_setiap_hari
-        ? '<span class="rounded-full bg-green-100 px-3 py-1 text-brand-green-2">Buka setiap hari</span>'
-        : '<span class="rounded-full bg-slate-100 px-3 py-1 text-slate-600">Tidak buka setiap hari</span>'}
-    ${d.antar ? '<span class="rounded-full bg-sky-100 px-3 py-1 text-brand-blue">Layanan antar</span>' : ''}
+        ? `<span class="rounded-full bg-green-100 px-3 py-1 text-brand-green-2">${t('Buka setiap hari')}</span>`
+        : `<span class="rounded-full bg-slate-100 px-3 py-1 text-slate-600">${t('Tidak buka setiap hari')}</span>`}
+    ${d.antar ? `<span class="rounded-full bg-sky-100 px-3 py-1 text-brand-blue">${t('Layanan antar')}</span>` : ''}
   </div>
 
-  <p class="mt-4 text-sm font-semibold text-brand-green-3">${rupiah(d.harga_min)} – ${rupiah(d.harga_max)}</p>
-  <p class="text-[11px] text-slate-500">per galon</p>
+  <p class="mt-4 text-sm font-semibold text-brand-green-3">${hargaText(d)}</p>
 
-  <p class="mt-4 text-xs font-semibold text-brand-green-3">Alamat</p>
+  <p class="mt-4 text-xs font-semibold text-brand-green-3">${t('Alamat')}</p>
   <p class="mt-1 text-[11px] leading-relaxed text-slate-600">${d.alamat ?? '-'}</p>
 
   <p class="mt-4 text-xs text-brand-green-2">${jamText(d)}</p>
   <p class="mt-1 text-xs text-slate-500">${hariLiburText(d)}</p>
-  <p class="mt-2 text-xs text-brand-green-3">${d.antar ? 'Layanan antar tersedia' : 'Layanan antar tidak tersedia'}</p>
+  <p class="mt-2 text-xs text-brand-green-3">${d.antar ? t('Layanan antar tersedia') : t('Layanan antar tidak tersedia')}</p>
   <a href="tel:${(d.telp ?? '').replace(/[^0-9+]/g, '')}" class="mt-2 block text-xs text-brand-blue">${d.telp ?? ''}</a>
 
   <div class="mt-4 grid grid-cols-2 gap-2">
     <a href="https://wa.me/${d.wa ?? ''}" target="_blank" rel="noopener"
        class="btn-popup rounded-full bg-brand-blue py-2.5 text-center text-xs font-medium text-white transition hover:brightness-95">
-      Hubungi depot
+      ${t('Hubungi depot')}
     </a>
     <a href="https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}" target="_blank" rel="noopener"
        class="rounded-full border border-brand-blue bg-white py-2.5 text-center text-xs font-medium text-brand-blue transition hover:bg-brand-blue/10">
-      Petunjuk arah
+      ${t('Petunjuk arah')}
     </a>
   </div>`;
 
@@ -502,12 +503,12 @@ function renderFav() {
     const items = getFavoriteIds().map((id) => depots.find((d) => String(d.id) === id)).filter(Boolean);
 
     $('fav-count').textContent = items.length;
-    $('fav-jumlah').textContent = `${items.length} depot tersimpan`;
+    $('fav-jumlah').textContent = `${items.length} ${t('depot tersimpan')}`;
     favList.innerHTML = '';
 
     if (!items.length) {
         favList.innerHTML = `<li class="py-6 text-center text-xs leading-relaxed text-slate-500">
-            Belum ada depot favorit.<br>Ketuk ikon hati untuk menyimpan depot.</li>`;
+            ${t('Belum ada depot favorit.')}<br>${t('Ketuk ikon hati untuk menyimpan depot.')}</li>`;
         return;
     }
 
@@ -518,7 +519,7 @@ function renderFav() {
             <img src="${d.foto}" alt="${d.nama}" class="size-16 shrink-0 rounded-lg object-cover">
             <span class="min-w-0 flex-1">
               <span class="block truncate text-sm font-semibold text-brand-green-3">${d.nama}</span>
-              <span class="mt-0.5 block text-[11px] text-brand-green-2">Lihat informasi depot</span>
+              <span class="mt-0.5 block text-[11px] text-brand-green-2">${t('Lihat informasi depot')}</span>
             </span>
             <svg class="size-4 shrink-0 text-brand-blue" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
@@ -535,7 +536,7 @@ function renderFav() {
 window.addEventListener('watr:favorites:change', renderFav);
 
 renderFav();
-// ---------- Elemen filter ----------
+
 // ---------- Pengatur panel: satu panel terbuka dalam satu waktu ----------
 const filterPanel = $('panel');
 const panelToggle = $('panel-toggle');
@@ -585,6 +586,7 @@ $('fav-close').addEventListener('click', () => panels.fav.set(false));
 if (isDesktop()) bukaPanel('filter');
 else tutupPanel();
 
+// ---------- Elemen filter ----------
 const fQ = $('f-q'), fKel = $('f-kel'), fHarga = $('f-harga');
 const fAntar = $('f-antar'), fHarian = $('f-harian');
 const listEl = $('hasil'), jumlahEl = $('hasil-jumlah'), hargaLabel = $('harga-label');
@@ -600,12 +602,13 @@ function render() {
     const maxHarga = Number(fHarga.value);
 
     const hasil = depots.filter((d) =>
-    (!q || d.nama.toLowerCase().includes(q) || d.kelurahan.toLowerCase().includes(q) || String(d.alamat ?? '').toLowerCase().includes(q)) &&
-    (!kel || d.kelurahan === kel) &&
-    d.harga_min <= maxHarga &&
-    (!fAntar.checked || d.antar) &&
-    (!fHarian.checked || d.buka_setiap_hari)
-);
+        (!q || d.nama.toLowerCase().includes(q) || d.kelurahan.toLowerCase().includes(q) || String(d.alamat ?? '').toLowerCase().includes(q)) &&
+        (!kel || d.kelurahan === kel) &&
+        d.harga_min <= maxHarga &&
+        (!fAntar.checked || d.antar) &&
+        (!fHarian.checked || d.buka_setiap_hari)
+    );
+
     layer.clearLayers();
     markers.clear();
     listEl.innerHTML = '';
@@ -638,7 +641,7 @@ function render() {
     jumlahEl.textContent = `(${hasil.length})`;
 
     if (!hasil.length) {
-        listEl.innerHTML = '<li class="text-xs text-slate-500">Tidak ditemukan depot yang cocok. Coba ubah pencarian atau filter.</li>';
+        listEl.innerHTML = `<li class="text-xs text-slate-500">${t('Tidak ditemukan depot yang cocok. Coba ubah pencarian atau filter.')}</li>`;
     } else if (listAktif) {
         // Zoom ke hasil hanya saat filter dipakai
         map.fitBounds(L.latLngBounds(hasil.map((d) => [d.lat, d.lng])), { padding: [80, 80], maxZoom: 16 });
@@ -680,7 +683,7 @@ $('f-reset').addEventListener('click', () => {
     map.flyTo(PUSAT, 14, { duration: 0.8 });
 });
 
-// Tombol close di popup
+// Tombol di dalam popup
 map.on('popupopen', (e) => {
     const el = e.popup.getElement();
     syncFavoriteButtons(el);
@@ -695,7 +698,6 @@ map.on('popupopen', (e) => {
         if (d) openDetail(d);
     });
 });
-
 
 // Kata kunci dari search bar di hero (?q=...)
 const qs = new URLSearchParams(location.search).get('q');

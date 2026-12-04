@@ -47,7 +47,7 @@
 
     "Fitur WATR" : "WATR Features",
     "Cari dan simpan depot." : "Search and save depots.",
-    "Temukan lokasi depot" : "Find depot location.",
+    "Temukan lokasi depot" : "Find depot location",
 
     "Penting diketahui" : "Need to know",
     "Informasi yang jelas." : "Clear information.",
@@ -176,5 +176,27 @@
 "Pencarian dan filter": "Search and filters",
 "WATR. Hak cipta dilindungi.": "WATR. All rights reserved.",
 
-"Cari depot air minum di Bogor Tengah dan lihat informasi yang tersedia.": "Search for drinking water depots in Central Bogor and view the available information."
+"Cari depot air minum di Bogor Tengah dan lihat informasi yang tersedia.": "Search for drinking water depots in Central Bogor and view the available information.",
+"Cari depot melalui peta dan gunakan filter kelurahan atau harga.": "Search for depots on the map and use sub-district or price filters.",
+"Periksa harga, jam buka, dan layanan antar jika informasinya tersedia.": "Check the price, opening hours, and delivery service if the information is available.",
+"Simpan depot pilihan": "Save your chosen depots",
+"Tandai depot dengan ikon hati agar mudah ditemukan kembali di perangkat ini.": "Mark depots with the heart icon so they are easy to find again on this device.",
+"Harga dan jam buka depot berubah": "Depot prices and opening hours change",
+"Konfirmasikan harga, status operasional, dan ketersediaan layanan antar langsung kepada depot.": "Confirm the price, operating status, and delivery availability directly with the depot.",
+"Lokasi membantu pencarian, bukan jaminan mutu": "Location helps your search, not a guarantee of quality",
+"Informasi peta dan konteks lingkungan bukan pengganti pemeriksaan sendiri atau hasil uji kualitas air.": "Map information and environmental context are not a substitute for your own checks or water quality test results.",
+"Gunakan informasi secara bijak": "Use the information wisely",
+"Pilih depot sesuai kebutuhanmu dan sampaikan koreksi apabila menemukan informasi yang tidak sesuai.": "Choose a depot that suits your needs and report a correction if you find inaccurate information.",
+
+"Informasi": "The",
+"batas Kecamatan Bogor Tengah": "Bogor Tengah district boundary",
+"batas kelurahan": "sub-district boundaries",
+"jaringan sungai": "river network",
+"fasilitas kesehatan": "health facilities",
+"belum dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.": "could not be loaded. Check your internet connection, then reload the page.",
+
+"Rumah Sakit": "Hospital",
+"Puskesmas": "Community Health Center",
+"Klinik": "Clinic",
+"Apotek": "Pharmacy"
 }

@@ -1,3 +1,5 @@
+const t = (s) => window.I18N?.[s] ?? s;
+
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getFavoriteIds, syncFavoriteButtons, toggleFavorite } from './favorites';
@@ -9,11 +11,13 @@ const PUSAT = [-6.5985, 106.7975];
 // ---------- Helper ----------
 const rupiah = (n) => 'Rp' + n.toLocaleString('id-ID');
 const hargaText = (d) => d.harga_min
-    ? `${rupiah(d.harga_min)} – ${rupiah(d.harga_max)} per galon`
-    : 'Harga belum tersedia';
-const jamText = (d) => `Jam buka ${String(d.jam_buka ?? '').slice(0, 5)}–${String(d.jam_tutup ?? '').slice(0, 5)}`;
-const jadwalText = (d) => d.buka_setiap_hari ? 'Buka setiap hari' : 'Tidak buka setiap hari';
-const hariLiburText = (d) => d.hari_libur?.length ? `Hari libur: ${d.hari_libur.join(', ')}` : 'Jadwal hari libur belum tersedia';
+    ? `${rupiah(d.harga_min)} – ${rupiah(d.harga_max)} ${t('per galon')}`
+    : t('Harga belum tersedia');
+const jamText = (d) => `${t('Jam buka')} ${String(d.jam_buka ?? '').slice(0, 5)}–${String(d.jam_tutup ?? '').slice(0, 5)}`;
+const jadwalText = (d) => t(d.buka_setiap_hari ? 'Buka setiap hari' : 'Tidak buka setiap hari');
+const hariLiburText = (d) => d.hari_libur?.length
+    ? `${t('Hari libur')}: ${d.hari_libur.map((h) => t(h)).join(', ')}`
+    : t('Jadwal hari libur belum tersedia');
 // ---------- Peta ----------
 const map = L.map('map', { zoomControl: false }).setView(PUSAT, 14);
 const MAP_KECAMATAN_PANE = 'kecamatanBoundaryPane';
@@ -298,7 +302,7 @@ async function loadGeoJSONLayer(layer, url, label, onLoaded = null) {
         geoJSONLoadErrors.push(`Informasi ${label} belum dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.`);
         layerLoadError.textContent = geoJSONLoadErrors.join(' ');
         layerLoadError.classList.remove('hidden');
-        $('layer-panel').classList.remove('hidden');
+        bukaPanel('layer');
     }
 }
 
@@ -374,14 +378,6 @@ document.querySelectorAll('.base-opt').forEach((btn) => {
 const layerPanel = $('layer-panel');
 const legendPanel = $('legend-panel');
 
-$('layer-btn').addEventListener('click', () => {
-    const tersembunyi = layerPanel.classList.toggle('hidden');
-    if (tersembunyi) legendPanel.classList.add('hidden');
-});
-$('layer-close').addEventListener('click', () => {
-    layerPanel.classList.add('hidden');
-    legendPanel.classList.add('hidden');
-});
 $('legend-open').addEventListener('click', () => legendPanel.classList.toggle('hidden'));
 $('legend-close').addEventListener('click', () => legendPanel.classList.add('hidden'));
 
@@ -481,8 +477,7 @@ function openDetail(d) {
     syncFavoriteButtons(detailCard);
     filterCard.classList.add('hidden');
     detailCard.classList.remove('hidden');
-    $('panel').classList.remove('hidden'); // supaya tampil juga di HP
-
+    bukaPanel('filter');
     map.closePopup();
     map.flyTo([d.lat, d.lng], 16, { duration: 0.8 });
 
@@ -537,12 +532,59 @@ function renderFav() {
     });
 }
 
-$('fav-btn').addEventListener('click', () => favPanel.classList.toggle('hidden'));
-$('fav-close').addEventListener('click', () => favPanel.classList.add('hidden'));
 window.addEventListener('watr:favorites:change', renderFav);
 
 renderFav();
 // ---------- Elemen filter ----------
+// ---------- Pengatur panel: satu panel terbuka dalam satu waktu ----------
+const filterPanel = $('panel');
+const panelToggle = $('panel-toggle');
+const isDesktop = () => window.matchMedia('(min-width: 768px)').matches;
+
+const panels = {
+    filter: {
+        isOpen: () => filterPanel.hasAttribute('data-open'),
+        set: (on) => {
+            filterPanel.toggleAttribute('data-open', on);
+            panelToggle.setAttribute('aria-expanded', String(on));
+        },
+    },
+    layer: {
+        isOpen: () => !layerPanel.classList.contains('hidden'),
+        set: (on) => {
+            layerPanel.classList.toggle('hidden', !on);
+            if (!on) legendPanel.classList.add('hidden');
+        },
+    },
+    fav: {
+        isOpen: () => !favPanel.classList.contains('hidden'),
+        set: (on) => favPanel.classList.toggle('hidden', !on),
+    },
+};
+
+function bukaPanel(nama) {
+    Object.entries(panels).forEach(([key, p]) => p.set(key === nama));
+}
+
+function tutupPanel() {
+    Object.values(panels).forEach((p) => p.set(false));
+}
+
+function togglePanel(nama) {
+    if (panels[nama].isOpen()) panels[nama].set(false);
+    else bukaPanel(nama);
+}
+
+panelToggle.addEventListener('click', () => togglePanel('filter'));
+$('layer-btn').addEventListener('click', () => togglePanel('layer'));
+$('fav-btn').addEventListener('click', () => togglePanel('fav'));
+$('layer-close').addEventListener('click', () => panels.layer.set(false));
+$('fav-close').addEventListener('click', () => panels.fav.set(false));
+
+// Kondisi awal: desktop langsung menampilkan panel cari, HP menampilkan tombolnya saja
+if (isDesktop()) bukaPanel('filter');
+else tutupPanel();
+
 const fQ = $('f-q'), fKel = $('f-kel'), fHarga = $('f-harga');
 const fAntar = $('f-antar'), fHarian = $('f-harian');
 const listEl = $('hasil'), jumlahEl = $('hasil-jumlah'), hargaLabel = $('harga-label');
@@ -654,8 +696,6 @@ map.on('popupopen', (e) => {
     });
 });
 
-// Panel di HP
-$('panel-toggle').addEventListener('click', () => $('panel').classList.toggle('hidden'));
 
 // Kata kunci dari search bar di hero (?q=...)
 const qs = new URLSearchParams(location.search).get('q');

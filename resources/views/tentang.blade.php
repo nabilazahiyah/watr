@@ -10,28 +10,27 @@
 
         {{-- Teks --}}
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">Tentang WATR</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">{{ __ ('Tentang WATR') }}</p>
 
             <h1 class="mt-4 text-3xl font-semibold leading-tight text-slate-800 md:text-4xl">
-                Informasi depot air minum di Bogor Tengah.
+                {{ __('Informasi depot air minum di Bogor Tengah.') }}    
             </h1>
 
             <p class="mt-6 max-w-md text-sm leading-relaxed text-slate-600">
-                WATR adalah website informasi dan peta interaktif Depot Air Minum Isi Ulang
-                (DAMIU) di Kecamatan Bogor Tengah, Kota Bogor.
+                {{ __('WATR adalah website informasi dan peta interaktif Depot Air Minum Isi Ulang (DAMIU) di Kecamatan Bogor Tengah, Kota Bogor.') }}
             </p>
             <p class="mt-5 max-w-md text-sm leading-relaxed text-slate-600">
-                WATR membantu warga dan pengunjung mencari depot air minum di Bogor Tengah.
+                {{ __('WATR membantu warga dan pengunjung menemukan informasi depot air minum di Bogor Tengah.') }}
             </p>
 
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ route('jelajahi') }}"
                    class="rounded-full bg-brand-blue px-6 py-2.5 text-xs font-medium text-white transition hover:brightness-95">
-                    Jelajahi peta
+                    {{ __('Jelajahi peta') }}
                 </a>
                 <a href="{{ route('jelajahi') }}"
                    class="rounded-full border border-slate-200 bg-white px-6 py-2.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50">
-                    Lihat semua depot
+                    {{ __ ('Lihat semua depot') }}
                 </a>
             </div>
         </div>
@@ -49,18 +48,19 @@
     <div class="mx-auto grid max-w-6xl gap-8 px-6 lg:grid-cols-2 lg:gap-12">
 
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">Tentang layanan</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">{{ __('Tentang Layanan') }}</p>
             <h2 class="mt-4 text-2xl font-semibold leading-snug text-slate-800 md:text-3xl">
-                Informasi depot,<br>dalam satu tempat.
+                {{ __('Informasi depot,') }}<br>
+                {{ __('dalam satu tempat.') }}
             </h2>
         </div>
 
         <div class="space-y-4 text-sm leading-relaxed text-slate-600">
             <p>
-                WATR menyajikan lokasi dan informasi depot air minum dalam satu peta dan daftar.
+                {{ __('WATR menyajikan lokasi dan informasi depot air minum dalam satu peta dan daftar.') }}
             </p>
             <p>
-                Kamu dapat mencari depot, melihat informasi yang tersedia, dan menyimpan pilihan di perangkatmu.
+                {{ __('Kamu dapat mencari depot, melihat informasi yang tersedia, dan menyimpan pilihan di perangkatmu.') }}
             </p>
         </div>
     </div>
@@ -69,9 +69,9 @@
 {{-- ================= YANG BISA KAMU LAKUKAN ================= --}}
 <section class="bg-brand-sky py-16 md:py-20">
     <div class="mx-auto max-w-6xl px-6">
-        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">Fitur WATR</p>
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">{{ __('Fitur WATR') }}</p>
         <h2 class="mt-4 text-2xl font-semibold leading-snug text-slate-800 md:text-3xl">
-            Cari dan simpan depot.
+            {{ __('Cari dan simpan depot.') }}
         </h2>
 
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -100,14 +100,15 @@
     <div class="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-2 lg:gap-12">
 
         <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">Penting diketahui</p>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-sky-600">{{ __('Penting diketahui') }}</p>
             <h2 class="mt-4 text-2xl font-semibold leading-snug text-slate-800 md:text-3xl">
-                Informasi yang jelas.<br>Pilihan tetap di tanganmu.
+                {{ __('Informasi yang jelas.') }}<br>
+                {{ __('Pilihan tetap di tanganmu.') }}
             </h2>
             <p class="mt-5 max-w-sm text-sm leading-relaxed text-slate-600">
-                Informasi di WATR membantu pencarian. Pastikan detail harga dan layanan kepada depot sebelum memesan.
+                {{ __('Informasi di WATR membantu pencarian. Pastikan detail harga dan layanan kepada depot sebelum memesan.') }}
             </p>
-            <p class="mt-6 text-xs text-sky-600">Ada informasi yang perlu diperbarui?</p>
+            <p class="mt-6 text-xs text-sky-600">{{ __('Ada informasi yang perlu diperbarui?') }}</p>
             <a href="mailto:watr.id@gmail.com" class="break-words text-xs text-slate-600 hover:text-sky-600">watr.id@gmail.com</a>
         </div>
 
@@ -131,17 +132,17 @@
     <div class="mx-auto max-w-6xl px-6">
         <div class="flex flex-col gap-6 rounded-2xl bg-brand-sky px-6 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="text-xl font-semibold text-slate-800 md:text-2xl">Mulai kenali depot di sekitarmu.</h2>
-                <p class="mt-2 text-xs text-slate-600">Lihat lokasi depot atau telusuri daftarnya.</p>
+                <h2 class="text-xl font-semibold text-slate-800 md:text-2xl">{{ __('Mulai kenali depot di sekitarmu.') }}</h2>
+                <p class="mt-2 text-xs text-slate-600">{{ __('Lihat lokasi depot atau telusuri daftarnya.') }}</p>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="{{ route('peta') }}"
                    class="rounded-full bg-brand-blue px-6 py-2.5 text-xs font-medium text-white transition hover:brightness-95">
-                    Jelajahi peta
+                    {{ __('Jelajahi peta') }}
                 </a>
                 <a href="{{ route('jelajahi') }}"
                    class="rounded-full border border-slate-200 bg-white px-6 py-2.5 text-xs font-medium text-slate-800 transition hover:bg-slate-50">
-                    Lihat semua depot
+                    {{ __('Lihat semua depot') }}
                 </a>
             </div>
         </div>

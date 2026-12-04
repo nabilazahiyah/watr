@@ -38,7 +38,7 @@
 
 {{-- Panel Depot favorit --}}
 <div id="fav-panel"
-     class="absolute right-4 top-20 z-1000 hidden max-h-[calc(100dvh-8rem)] w-[calc(100%-2rem)] max-w-sm
+     class="absolute right-4 top-28 sm:top-20 z-1000 hidden max-h-[calc(100dvh-8rem)] w-[calc(100%-2rem)] max-w-sm
             overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-5 md:max-h-[calc(100%-7rem)]">
     <div class="flex items-start justify-between">
         <div>
@@ -57,16 +57,20 @@
 </div>
 
     {{-- Tombol buka panel (HP) --}}
-    <button id="panel-toggle" type="button"
-            class="absolute left-4 top-4 z-1000 flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-xs font-medium shadow-lg md:hidden">
-        Filter
-    </button>
+    {{-- Tombol buka/tutup panel cari --}}
+<button id="panel-toggle" type="button" aria-label="Cari dan filter depot" aria-expanded="false"
+        class="absolute left-4 top-4 z-1000 flex size-11 items-center justify-center rounded-full bg-white
+               text-brand-blue shadow-lg transition hover:bg-slate-50">
+    <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" stroke-width="2"/>
+        <path stroke-linecap="round" stroke-width="2" d="M21 21l-4.3-4.3"/>
+    </svg>
+</button>
 
     {{-- Kolom kiri atas: cari + filter / detail --}}
     <div id="panel"
-         class="absolute inset-x-4 top-28 bottom-24 z-1000 hidden flex max-h-none w-[calc(100%-5rem)] max-w-none
-                flex-col gap-3 md:inset-x-auto md:bottom-auto md:left-4 md:right-auto md:top-4
-                md:max-h-[calc(100%-6rem)] md:w-80 md:max-w-xs">
+     class="absolute left-4 right-4 top-20 bottom-28 z-1000 hidden flex-col gap-3 data-open:flex
+            md:right-auto md:bottom-auto md:max-h-[calc(100%-13rem)] md:w-80">
 
         {{-- Pil cari --}}
         <div class="flex items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-lg">
@@ -79,8 +83,7 @@
         </div>
 
         {{-- Kartu filter --}}
-        <div id="filter-card" class="min-h-0 flex-1 overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-5 md:flex-none">
-
+<div id="filter-card" class="min-h-0 overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-5">
             {{-- Kelurahan --}}
             <label class="block text-sm font-medium text-brand-green-3">Kelurahan</label>
             <select id="f-kel" class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none">
@@ -258,6 +261,9 @@
 @endsection
 
 @push('scripts')
-    <script>window.DEPOTS = @json($depots);</script>
+    <script>
+        window.DEPOTS = @json($depots);
+        window.I18N = @json(app('translator')->getLoader()->load(app()->getLocale(), '*', '*'));
+    </script>
     @vite('resources/js/jelajahi.js')
 @endpush

@@ -1,6 +1,33 @@
 document.getElementById('menu-btn')?.addEventListener('click', () => {
     document.getElementById('mobile-menu').classList.toggle('hidden');
 });
+
+// Dropdown bahasa
+const langBtn = document.getElementById('lang-btn');
+const langMenu = document.getElementById('lang-menu');
+const langArrow = document.getElementById('lang-arrow');
+
+const tutupLang = () => {
+    langMenu?.classList.add('hidden');
+    langArrow?.classList.remove('rotate-180');
+    langBtn?.setAttribute('aria-expanded', 'false');
+};
+
+langBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const tertutup = langMenu.classList.toggle('hidden');
+    langArrow?.classList.toggle('rotate-180', !tertutup);
+    langBtn.setAttribute('aria-expanded', String(!tertutup));
+});
+
+// Tutup saat klik di luar atau tekan Escape
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#lang-menu')) tutupLang();
+});
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') tutupLang();
+});
+
 // Filter kartu depot
 const filterBtns = document.querySelectorAll('.filter-btn');
 const depotCards = document.querySelectorAll('.depot-card');

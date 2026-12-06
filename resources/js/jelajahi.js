@@ -6,8 +6,12 @@ import { point as turfPoint } from '@turf/helpers';
 import { getFavoriteIds, syncFavoriteButtons, toggleFavorite } from './favorites';
 
 const mapDataElement = document.getElementById('map');
-window.DEPOTS = JSON.parse(mapDataElement?.dataset.depots ?? '[]');
-window.I18N = JSON.parse(mapDataElement?.dataset.i18n ?? '{}');
+window.DEPOTS = mapDataElement?.dataset.depots
+    ? JSON.parse(mapDataElement.dataset.depots)
+    : (window.DEPOTS ?? []);
+window.I18N = mapDataElement?.dataset.i18n
+    ? JSON.parse(mapDataElement.dataset.i18n)
+    : (window.I18N ?? {});
 
 const t = (s) => window.I18N?.[s] ?? s;
 const depots = window.DEPOTS ?? [];

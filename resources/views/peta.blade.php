@@ -8,8 +8,6 @@
 
     {{-- Peta --}}
     <div id="map" class="absolute inset-0 z-0"
-         data-depots='@json($depots, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
-         data-i18n='@json(app("translator")->getLoader()->load(app()->getLocale(), "*", "*"), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)'
          data-batas-kecamatan-url="{{ asset('data/administrasi/batas_kecamatan_bogor_tengah.geojson') }}"
          data-batas-kelurahan-url="{{ asset('data/administrasi/batas_kelurahan_bogor_tengah.geojson') }}"
          data-sungai-url="{{ asset('data/hidrologi/sungai_bogor_tengah.geojson') }}"
@@ -267,5 +265,9 @@
 @endsection
 
 @push('scripts')
+    <script>
+        window.DEPOTS = @json($depots);
+        window.I18N = @json(app('translator')->getLoader()->load(app()->getLocale(), '*', '*'));
+    </script>
     @vite('resources/js/jelajahi.js')
 @endpush

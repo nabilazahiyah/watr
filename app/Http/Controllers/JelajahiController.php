@@ -79,10 +79,6 @@ class JelajahiController extends Controller
     {
         return $this->catalog()['depots']->map(function (array $d) {
             $harga = $d['harga'] ?? null;
-            $foto = Str::slug($d['nama']) . '.png';
-            $fotoUrl = file_exists(public_path('images/depot/' . $foto))
-                ? asset('images/depot/' . $foto)
-                : asset('images/fotodummy.jpg');
 
             $telp = $d['telepon'] ?? null;
 
@@ -104,7 +100,7 @@ class JelajahiController extends Controller
                 'jam_tutup' => $d['jam_tutup'],
                 'hari_libur' => $d['hari_libur'] ?? [],
 
-                'foto'      => $fotoUrl,
+                'foto'      => $d['foto'] ?? asset('images/fotodummy.jpg'),
                 'telp'      => $telp,
                 'wa'        => $telp ? '62' . ltrim(preg_replace('/\D/', '', $telp), '0') : null,
                 'maps'      => $d['link_google_maps'] ?? null,

@@ -109,7 +109,7 @@
                          data-antar="{{ $d['antar'] ? '1' : '0' }}">
 
                     <div class="relative">
-                        <img src="{{ asset('images/fotodummy.jpg') }}" alt="{{ __('Ilustrasi depot air minum') }}"
+                        <img src="{{ $d['foto'] }}" alt="{{ $d['nama'] }}"
                              class="aspect-4/3 w-full rounded-lg object-cover">
 
                         <button type="button" data-favorite-id="{{ $d['id'] }}" aria-label="{{ __('Tambahkan ke favorit') }}" aria-pressed="false"

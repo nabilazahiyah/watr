@@ -1,6 +1,13 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { buffer as turfBuffer } from '@turf/buffer';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import { point as turfPoint } from '@turf/helpers';
 import { getFavoriteIds, syncFavoriteButtons, toggleFavorite } from './favorites';
+
+const mapDataElement = document.getElementById('map');
+window.DEPOTS = JSON.parse(mapDataElement?.dataset.depots ?? '[]');
+window.I18N = JSON.parse(mapDataElement?.dataset.i18n ?? '{}');
 
 const t = (s) => window.I18N?.[s] ?? s;
 const depots = window.DEPOTS ?? [];
@@ -22,14 +29,17 @@ const hariLiburText = (d) => d.hari_libur?.length
 const map = L.map('map', { zoomControl: false }).setView(PUSAT, 14);
 const MAP_KECAMATAN_PANE = 'kecamatanBoundaryPane';
 const MAP_KELURAHAN_PANE = 'kelurahanBoundaryPane';
+const MAP_SUNGAI_BUFFER_PANE = 'sungaiBufferPane';
 const MAP_SUNGAI_PANE = 'sungaiPane';
 const MAP_FASKES_PANE = 'faskesPane';
 map.createPane(MAP_KECAMATAN_PANE);
 map.createPane(MAP_KELURAHAN_PANE);
+map.createPane(MAP_SUNGAI_BUFFER_PANE);
 map.createPane(MAP_SUNGAI_PANE);
 map.createPane(MAP_FASKES_PANE);
 map.getPane(MAP_KECAMATAN_PANE).style.zIndex = '430';
 map.getPane(MAP_KELURAHAN_PANE).style.zIndex = '450';
+map.getPane(MAP_SUNGAI_BUFFER_PANE).style.zIndex = '390';
 map.getPane(MAP_SUNGAI_PANE).style.zIndex = '410';
 map.getPane(MAP_FASKES_PANE).style.zIndex = '580';
 
@@ -187,6 +197,44 @@ const sungaiLayer = L.geoJSON(null, {
     },
 });
 
+const sungaiBufferLayer = L.geoJSON(null, {
+    pane: MAP_SUNGAI_BUFFER_PANE,
+    style: () => ({
+        color: '#0ea5e9',
+        weight: 1,
+        opacity: 0.55,
+        fillColor: '#38bdf8',
+        fillOpacity: 0.18,
+    }),
+});
+
+const depotBufferStatuses = new Map();
+let riverBufferReady = false;
+
+function calculateRiverBuffer(geoJSON) {
+    const buffered = turfBuffer(geoJSON, 100, { units: 'meters' });
+    if (!buffered) throw new Error('Turf.js tidak menghasilkan geometri buffer.');
+
+    sungaiBufferLayer.addData(buffered);
+    const polygons = buffered.type === 'FeatureCollection' ? buffered.features : [buffered];
+
+    depots.forEach((depot) => {
+        const longitude = Number(depot.lng);
+        const latitude = Number(depot.lat);
+        if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) return;
+
+        const location = turfPoint([longitude, latitude]);
+        const isInside = polygons.some((polygon) => booleanPointInPolygon(location, polygon));
+        depotBufferStatuses.set(Number(depot.id), isInside);
+    });
+
+    riverBufferReady = true;
+    markers.forEach((marker, id) => {
+        const depot = depots.find((item) => Number(item.id) === Number(id));
+        if (depot) marker.getPopup()?.setContent(popupHtml(depot));
+    });
+}
+
 // Kecamatan: polygon semi-transparan supaya wilayah kajian terlihat jelas
 const kecamatanNormalStyle = {
     color: '#dc2626',
@@ -268,6 +316,7 @@ const overlays = {
     depot: layer,
     kesehatan: kesehatanLayer,
     sungai: sungaiLayer,
+    buffer: sungaiBufferLayer,
     kecamatan: kecamatanLayer,
     kelurahan: kelurahanLayer,
 };
@@ -283,6 +332,8 @@ const mapElement = $('map');
 const geoJSONLoadErrors = [];
 
 async function loadGeoJSONLayer(targetLayer, url, label, onLoaded = null) {
+    let geoJSONLoaded = false;
+
     try {
         const response = await fetch(url, {
             headers: { Accept: 'application/geo+json, application/json' },
@@ -298,10 +349,18 @@ async function loadGeoJSONLayer(targetLayer, url, label, onLoaded = null) {
         }
 
         targetLayer.addData(geoJSON);
+        geoJSONLoaded = true;
         onLoaded?.(geoJSON);
     } catch (error) {
-        console.error(`Gagal memuat ${label}.`, error);
-        geoJSONLoadErrors.push(`${t('Informasi')} ${t(label)} ${t('belum dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.')}`);
+        const errorMessage = geoJSONLoaded
+            ? `Gagal memproses ${label}.`
+            : `Gagal memuat ${label}.`;
+        const panelMessage = geoJSONLoaded
+            ? `${t('Analisis')} ${t(label)} ${t('belum dapat dihitung.')}`
+            : `${t('Informasi')} ${t(label)} ${t('belum dapat dimuat. Periksa koneksi internet, lalu muat ulang halaman.')}`;
+
+        console.error(errorMessage, error);
+        geoJSONLoadErrors.push(panelMessage);
         layerLoadError.textContent = geoJSONLoadErrors.join(' ');
         layerLoadError.classList.remove('hidden');
         bukaPanel('layer');
@@ -334,6 +393,7 @@ loadGeoJSONLayer(
     sungaiLayer,
     mapElement.dataset.sungaiUrl,
     'jaringan sungai',
+    calculateRiverBuffer,
 );
 loadGeoJSONLayer(
     kesehatanLayer,
@@ -386,6 +446,13 @@ $('legend-close').addEventListener('click', () => legendPanel.classList.add('hid
 // ---------- Kartu popup ----------
 const popupHtml = (d) => {
     const info = [jadwalText(d), d.antar && t('Layanan antar tersedia')].filter(Boolean).join(' / ');
+    const bufferStatus = riverBufferReady ? depotBufferStatuses.get(Number(d.id)) : undefined;
+    const bufferInfo = bufferStatus === undefined
+        ? ''
+        : `<div class="mt-2 rounded-lg bg-sky-50 px-2.5 py-2 text-xs text-slate-700">
+             <p class="font-medium">${bufferStatus ? 'Di dalam' : 'Di luar'} area buffer sungai 100 m</p>
+             <p class="mt-1 text-[11px] text-slate-500">Kedekatan spasial saja, bukan penilaian kualitas air.</p>
+           </div>`;
 
     return `
       <div class="p-2">
@@ -408,6 +475,7 @@ const popupHtml = (d) => {
           ${info ? `<p class="mt-2 text-xs text-brand-green-2">${info}</p>` : ''}
           <p class="mt-1 text-xs text-slate-600">${jamText(d)}</p>
           <p class="mt-1 text-xs text-slate-500">${hariLiburText(d)}</p>
+          ${bufferInfo}
           <p class="mt-3 text-sm font-semibold text-brand-green-3">
             ${hargaText(d)}
           </p>

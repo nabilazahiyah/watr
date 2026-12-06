@@ -8,6 +8,8 @@
 
     {{-- Peta --}}
     <div id="map" class="absolute inset-0 z-0"
+         data-depots='@json($depots)'
+         data-i18n='@json(app("translator")->getLoader()->load(app()->getLocale(), "*", "*"))'
          data-batas-kecamatan-url="{{ asset('data/administrasi/batas_kecamatan_bogor_tengah.geojson') }}"
          data-batas-kelurahan-url="{{ asset('data/administrasi/batas_kelurahan_bogor_tengah.geojson') }}"
          data-sungai-url="{{ asset('data/hidrologi/sungai_bogor_tengah.geojson') }}"
@@ -168,6 +170,7 @@
                         ['depot', 'Lokasi depot', true],
                         ['kesehatan', 'Fasilitas kesehatan', true],
                         ['sungai', 'Sungai', false],
+                        ['buffer', 'Zona sekitar sungai', false],
                         ['kecamatan', 'Batas kecamatan Bogor Tengah', true],
                         ['kelurahan', 'Batas kelurahan', true],
                     ] as [$key, $label, $on])
@@ -232,6 +235,9 @@
                     <span class="h-0.5 w-4 shrink-0 bg-brand-blue"></span> {{ __('Jaringan sungai') }}
                 </li>
                 <li class="flex items-center gap-3">
+                    <span class="size-4 shrink-0 rounded-sm border border-sky-500/60 bg-sky-400/20"></span> {{ __('Zona sekitar sungai (100 m)') }}
+                </li>
+                <li class="flex items-center gap-3">
                     <span class="size-4 shrink-0 rounded-sm border-2 border-red-600 bg-red-500/20"></span> {{ __('Batas kecamatan Bogor Tengah') }}
                 </li>
                 <li class="flex items-center gap-3">
@@ -261,9 +267,5 @@
 @endsection
 
 @push('scripts')
-    <script>
-        window.DEPOTS = @json($depots);
-        window.I18N = @json(app('translator')->getLoader()->load(app()->getLocale(), '*', '*'));
-    </script>
     @vite('resources/js/jelajahi.js')
 @endpush

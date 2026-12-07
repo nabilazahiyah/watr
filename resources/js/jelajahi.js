@@ -455,14 +455,13 @@ const popupHtml = (d) => {
         ? ''
         : `<div class="mt-2 rounded-lg bg-sky-50 px-2.5 py-2 text-xs text-slate-700">
              <p class="font-medium">${bufferStatus ? 'Di dalam' : 'Di luar'} area buffer sungai 100 m</p>
-             <p class="mt-1 text-[11px] text-slate-500">Kedekatan spasial saja, bukan penilaian kualitas air.</p>
            </div>`;
 
     return `
       <div class="p-2">
         <div class="relative">
           <img src="${d.foto}" alt="${d.nama}" class="aspect-4/3 w-full rounded-xl object-cover">
-          <button type="button" data-favorite-id="${d.id}" class="popup-fav absolute left-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow" aria-label="${t('Tambahkan ke favorit')}">
+          <button type="button" data-favorite-id="${d.id}" class="popup-fav fav-btn absolute left-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 text-slate-500 shadow" aria-label="${t('Tambahkan ke favorit')}">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linejoin="round" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 5 6 5c2 0 3.3 1.1 4 2.2h4C14.7 6.1 16 5 18 5c3.3 0 5.1 3.4 3.6 6.8C19.5 16 12 21 12 21z"/>
             </svg>
